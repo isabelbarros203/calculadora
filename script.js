@@ -1,30 +1,37 @@
-let display = document.getElementById("display");
-let currentInput = "";
-let currentOperator = "";
+const atual = document.getElementById("current");
+const anterior = document.getElementById("previous");
+const botoes = document.querySelector(".buttons");
 
-function appendNumber(value) {
-  currentInput += value;
-  display.textContent = currentInput;
-}
+let expressao = "";
 
-function appendOperator(operator) {
-  if (currentInput === "" && operator !== ".") return;
-  currentInput += operator;
-  display.textContent = currentInput;
-}
+botoes.addEventListener("click", (e) => {
+  const botao = e.target.closest("button");
+  if (!botao) return;
 
-function calculate() {
-  try {
-    let result = eval(currentInput);
-    currentInput = result;
-    display.textContent = currentInput;
-  } catch (error) {
-    display.textContent = "Erro";
-    currentInput = "";
+  const { number, operation, action } = botao.dataset;
+
+  if (number !== undefined) {
+    expressao += number;
+  } else if (operation) {
+    expressao += operation === "*" ? "×" : operation === "/" ? "÷" : operation;
+  } else if (action === "decimal") {
+    expressao += ".";
+  } else if (action === "clear") {
+    expressao = "";
+  } else if (action === "delete") {
+    expressao = expressao.slice(0, -1);
+  } else if (action === "percent") {
+    expressao = String(Number(expressao) / 100);
+  } else if (action === "calculate") {
+    try {
+      const conta = expressao.replaceAll("×", "*").replaceAll("÷", "/");
+
+      expressao = String(Function("return " + conta)());
+    } catch {
+      expressao = "Erro";
+    }
   }
-}
 
-function clearDisplay() {
-  currentInput = "";
-  display.textContent = currentInput;
-}
+  atual.textContent = expressao || "0";
+  anterior.textContent = "";
+});
